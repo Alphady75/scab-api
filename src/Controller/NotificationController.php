@@ -37,7 +37,7 @@ final class NotificationController extends AbstractController
     )]
     #[OA\Response(
         response: 200,
-        description: "Liste des notifications de l'utilisateur connecté"
+        description: "Liste des notifications non lu de l'utilisateur connecté"
     )]
     #[OA\Tag(name: "Systeme de notifications (Utilisateur connecté)")]
     public function list(): JsonResponse
