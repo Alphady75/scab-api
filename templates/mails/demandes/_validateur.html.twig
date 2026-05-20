@@ -1,0 +1,16 @@
+{% extends 'mails.html.twig' %}
+
+{% block body %}
+  {% set demandeStatut = demande.statut ? demande.statut.value : 'En attente' %}
+
+  <h2>Demande à valider</h2>
+  <p>
+    Bonjour <strong>{{ user }}</strong>,
+  </p>
+
+  <p>Une demande nécessite votre validation.</p>
+
+  {% include "mails/demandes/_details.html.twig" %}
+
+  <p style="margin-top: 25px;">Veuillez consulter cette demande afin d’émettre votre décision (Validation ou Rejet) ainsi que votre commentaire.</p>
+{% endblock %}

@@ -1,0 +1,13 @@
+twig:
+    file_name_pattern: '*.twig'
+    form_themes: ['bootstrap_5_layout.html.twig']
+    globals:
+        appName: "API SCAB"
+        appEmail: "contact@scab.cg"
+        appLogo: 'img/logo.png'
+        favicon: "img/logo.png"
+        platformLink: "https://scab-dev.next-evolution-it.com/"
+
+when@test:
+    twig:
+        strict_variables: true

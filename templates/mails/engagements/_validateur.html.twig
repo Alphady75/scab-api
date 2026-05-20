@@ -1,0 +1,15 @@
+{% extends 'mails.html.twig' %}
+
+{% block body %}
+
+  <h2>Engagement à valider</h2>
+  <p>
+    Bonjour <strong>{{ user }}</strong>,
+  </p>
+
+  <p>Un nouvel engagement nécessite votre validation.</p>
+
+  {% include "mails/engagements/_details.html.twig" %}
+
+  <p style="margin-top: 25px;">Veuillez consulter cet engagement afin d’émettre votre décision (Validation ou Rejet) ainsi que votre commentaire.</p>
+{% endblock %}
