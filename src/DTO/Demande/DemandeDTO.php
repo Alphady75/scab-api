@@ -24,10 +24,15 @@ class DemandeDTO
     #[Assert\NotBlank(message: 'La devise est obligatoire')]
     public ?int $devise_id;
 
-    #[Assert\NotBlank(message: "L'auteur est obligatoire")]
-    public string $auteur;
+    public ?string $auteur = "";
 
     #[Assert\NotBlank(message: 'La description est obligatoire')]
     #[Assert\Length(min: 2)]
     public string $description;
+    
+    public ?int $service_consommateur_id = null;
+
+    public ?float $change = null;
+
+    public ?string $piece = "";
 }

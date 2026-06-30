@@ -25,6 +25,7 @@ class Service
         'user:read',
         'departement:read',
         'demande:read',
+        'engagement:read',
         'validation:read',
         'categorie:read'
     ])]
@@ -95,8 +96,14 @@ class Service
     /**
      * @var Collection<int, Engagement>
      */
-    #[ORM\OneToMany(targetEntity: Engagement::class, mappedBy: 'serviceConsomateur')]
+    #[ORM\OneToMany(targetEntity: Engagement::class, mappedBy: 'serviceConsommateur')]
     private Collection $serconsoengagements;
+
+    /**
+     * @var Collection<int, Demande>
+     */
+    #[ORM\OneToMany(targetEntity: Demande::class, mappedBy: 'serviceConsommateur')]
+    private Collection $consDemandes;
 
     public function __construct()
     {
@@ -104,6 +111,7 @@ class Service
         $this->engagements = new ArrayCollection();
         $this->demandes = new ArrayCollection();
         $this->serconsoengagements = new ArrayCollection();
+        $this->consDemandes = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -278,7 +286,7 @@ class Service
     {
         if (!$this->serconsoengagements->contains($serconsoengagement)) {
             $this->serconsoengagements->add($serconsoengagement);
-            $serconsoengagement->setServiceConsomateur($this);
+            $serconsoengagement->setServiceConsommateur($this);
         }
 
         return $this;
@@ -288,8 +296,38 @@ class Service
     {
         if ($this->serconsoengagements->removeElement($serconsoengagement)) {
             // set the owning side to null (unless already changed)
-            if ($serconsoengagement->getServiceConsomateur() === $this) {
-                $serconsoengagement->setServiceConsomateur(null);
+            if ($serconsoengagement->getServiceConsommateur() === $this) {
+                $serconsoengagement->setServiceConsommateur(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Demande>
+     */
+    public function getConsDemandes(): Collection
+    {
+        return $this->consDemandes;
+    }
+
+    public function addConsDemande(Demande $consDemande): static
+    {
+        if (!$this->consDemandes->contains($consDemande)) {
+            $this->consDemandes->add($consDemande);
+            $consDemande->setServiceConsommateur($this);
+        }
+
+        return $this;
+    }
+
+    public function removeConsDemande(Demande $consDemande): static
+    {
+        if ($this->consDemandes->removeElement($consDemande)) {
+            // set the owning side to null (unless already changed)
+            if ($consDemande->getServiceConsommateur() === $this) {
+                $consDemande->setServiceConsommateur(null);
             }
         }
 

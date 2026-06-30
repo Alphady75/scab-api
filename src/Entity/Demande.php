@@ -84,7 +84,7 @@ class Demande
     ])]
     private ?EngagementStatut $statut = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, nullable: true)]
     #[Groups([
         'demande:read',
         'step:read'
@@ -145,6 +145,23 @@ class Demande
      */
     #[ORM\OneToMany(targetEntity: Notification::class, mappedBy: 'demande')]
     private Collection $notifications;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $piece = null;
+
+    #[ORM\ManyToOne(inversedBy: 'consDemandes')]
+    #[Groups([
+        'demande:read',
+        'validateur:read'
+    ])]
+    private ?Service $serviceConsommateur = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Groups([
+        'demande:read',
+        'validateur:read'
+    ])]
+    private ?int $demChange = null;
 
     public function __construct()
     {
@@ -247,7 +264,7 @@ class Demande
         return $this->auteur;
     }
 
-    public function setAuteur(string $auteur): static
+    public function setAuteur(?string $auteur): static
     {
         $this->auteur = $auteur;
 
@@ -387,6 +404,42 @@ class Demande
                 $notification->setDemande(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getPiece(): ?string
+    {
+        return $this->piece;
+    }
+
+    public function setPiece(?string $piece): static
+    {
+        $this->piece = $piece;
+
+        return $this;
+    }
+
+    public function getServiceConsommateur(): ?Service
+    {
+        return $this->serviceConsommateur;
+    }
+
+    public function setServiceConsommateur(?Service $serviceConsommateur): static
+    {
+        $this->serviceConsommateur = $serviceConsommateur;
+
+        return $this;
+    }
+
+    public function getDemChange(): ?int
+    {
+        return $this->demChange;
+    }
+
+    public function setDemChange(?int $demChange): static
+    {
+        $this->demChange = $demChange;
 
         return $this;
     }

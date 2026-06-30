@@ -123,6 +123,8 @@ final class ValidateurController extends AbstractController
     #[OA\Tag(name: 'Gestion des valideurs (Demandes & engagements)')]
     public function create(Request $request): JsonResponse
     {
+        throw new \DomainException("Vous ne pouvez pas céer des valideurs pour l'intant, accès refusé");
+
         /** @var ValidateurDTO $dto */
         $dto = $this->serializer->deserialize(
             $request->getContent(),
@@ -270,6 +272,8 @@ final class ValidateurController extends AbstractController
     #[OA\Tag(name: 'Gestion des valideurs (Demandes & engagements)')]
     public function update(Request $request, Validateur $validateur): JsonResponse
     {
+        throw new \DomainException("Vous ne pouvez pas céer des valideurs pour l'intant, accès refusé");
+        
         /** @var ValidateurDTO $dto */
         $dto = $this->serializer->deserialize(
             $request->getContent(),

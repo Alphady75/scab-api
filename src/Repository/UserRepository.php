@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\User;
 use App\Enum\UserStatut;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -34,22 +35,46 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $this->getEntityManager()->flush();
     }
 
-    public function findUserPaginated(int $limit, int $offset): array
+    public function findPaginated(int $limit, int $offset, array $filters = []): array
     {
-        return $this->createQueryBuilder('u')
+        $qb = $this->createQueryBuilder('u')
             ->orderBy('u.id', 'DESC')
             ->setFirstResult($offset)
-            ->setMaxResults($limit)
-            ->getQuery()
-            ->getResult();
+            ->setMaxResults($limit);
+
+        $this->applyFilter($qb, $filters);
+
+        return $qb->getQuery()->getResult();
     }
 
-    public function countUser(): int
+    public function countPaginated(array $filters = []): int
     {
-        return $this->createQueryBuilder('u')
-            ->select('COUNT(u.id)')
-            ->getQuery()
-            ->getSingleScalarResult();
+        $qb = $this->createQueryBuilder('u')
+            ->select('COUNT(u.id)');
+
+        $this->applyFilter($qb, $filters);
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
+    }
+
+    public function applyFilter(QueryBuilder $qb, array $filters = [])
+    {
+        if (!empty($filters['query'])) {
+            $qb->andWhere(
+                $qb->expr()->orX(
+                    'LOWER(u.nom) LIKE :query',
+                    'LOWER(u.prenom) LIKE :query',
+                    'LOWER(u.username) LIKE :query',
+                    'LOWER(u.email) LIKE :query',
+                    'LOWER(u.telephone) LIKE :query',
+                )
+            )->setParameter('query', '%' . strtolower($filters['query']) . '%');
+        }
+
+        if (!empty($filters['statut'])) {
+            $qb->andWhere('u.statut = :statut')
+                ->setParameter('statut', $filters['statut']);
+        }
     }
 
     /**

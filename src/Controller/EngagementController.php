@@ -69,6 +69,15 @@ final class EngagementController extends AbstractController
         required: false,
         schema: new OA\Schema(type: "integer", example: 10)
     )]
+    #[OA\Parameter(name: "query", in: "query", schema: new OA\Schema(type: "string"), description: "Mot clé de la recherche")]
+    #[OA\Parameter(name: "anneeID", in: "query", schema: new OA\Schema(type: "string"), description: "ID de l'année d'excercice")]
+    #[OA\Parameter(name: "deviseID", in: "query", schema: new OA\Schema(type: "string"), description: "ID de la devise")]
+    #[OA\Parameter(name: "serviceID", in: "query", schema: new OA\Schema(type: "string"), description: "ID du service")]
+    #[OA\Parameter(name: "serviceConsommateurID", in: "query", schema: new OA\Schema(type: "string"), description: "ID du service consommateur")]
+    #[OA\Parameter(name: "statut", in: "query", schema: new OA\Schema(type: "string"), description: "Statut de la demande")]
+    #[OA\Parameter(name: "currenteStep", in: "query", schema: new OA\Schema(type: "string"), description: "L'étape en cours")]
+    #[OA\Parameter(name: "nextStep", in: "query", schema: new OA\Schema(type: "string"), description: "L'étape suivante")]
+    #[OA\Parameter(name: "categorie", in: "query", schema: new OA\Schema(type: "string"), description: "Ctégorie comptable")]
     #[OA\Response(
         response: 200,
         description: "Liste des engagements"
@@ -80,14 +89,26 @@ final class EngagementController extends AbstractController
         $limit = $request->query->getInt('limit', 10);
         $user = $this->getUser();
         $offset = ($page - 1) * $limit;
+        $filters = [
+            "user" => $user,
+            "query" => $request->query->get('query'),
+            "anneeID" => $request->query->get('anneeID'),
+            "deviseID" => $request->query->get('deviseID'),
+            "serviceID" => $request->query->get('serviceID'),
+            "serviceConsommateurID" => $request->query->get('serviceConsommateurID'),
+            "statut" => $request->query->get('statut'),
+            "currenteStep" => $request->query->get('currenteStep'),
+            "nextStep" => $request->query->get('nextStep'),
+            "categorie" => $request->query->get('categorie')
+        ];
 
-        $engagements = $this->engagementRepository->findPaginated($limit, $offset, $user);
-        $entatente = count($this->engagementRepository->findByStatut(EngagementStatut::EN_ATTENTE, $user));
-        $encours = count($this->engagementRepository->findByStatut(EngagementStatut::EN_COURS, $user));
-        $valider = count($this->engagementRepository->findByStatut(EngagementStatut::VALIDER, $user));
-        $rejeter = count($this->engagementRepository->findByStatut(EngagementStatut::REJETER, $user));
-        $brouillon = count($this->engagementRepository->findByStatut(EngagementStatut::BROUILLON, $user));
-        $total = $this->engagementRepository->countEngagements($user);
+        $engagements = $this->engagementRepository->findPaginated($limit, $offset, $filters);
+        $entatente = count($this->engagementRepository->findByStatut(EngagementStatut::EN_ATTENTE, $filters));
+        $encours = count($this->engagementRepository->findByStatut(EngagementStatut::EN_COURS, $filters));
+        $valider = count($this->engagementRepository->findByStatut(EngagementStatut::VALIDER, $filters));
+        $rejeter = count($this->engagementRepository->findByStatut(EngagementStatut::REJETER, $filters));
+        $brouillon = count($this->engagementRepository->findByStatut(EngagementStatut::BROUILLON, $filters));
+        $total = $this->engagementRepository->countPaginated($filters);
 
         return $this->json([
             'data' => $engagements,
@@ -129,6 +150,9 @@ final class EngagementController extends AbstractController
                 new OA\Property(property: "afb_fin", type: "date", example: "2027-04-20", description: "Affectation Bugdetaire fin"),
                 new OA\Property(property: "devise_id", type: "integer", example: 1, description: "Identifiant de la dévise"),
                 new OA\Property(property: "description", type: "string"),
+                new OA\Property(property: "dossier", type: "string"),
+                new OA\Property(property: "change", type: "integer", example: 1.00000000),
+                new OA\Property(property: "categorie_comptable", type: "string"),
                 new OA\Property(
                     property: "details",
                     type: "array",
@@ -199,9 +223,12 @@ final class EngagementController extends AbstractController
             $engagement->setDate($date);
             $engagement->setAnnee($annee);
             $engagement->setService($service);
-            $engagement->setServiceConsomateur($serviceConsommateur);
+            $engagement->setServiceConsommateur($serviceConsommateur);
             $engagement->setFournisseur($fournisseur);
             $engagement->setContrat($contrat);
+            $engagement->setEngChange($dto->change);
+            $engagement->setDossier($dto->dossier);
+            $engagement->setCategorieComptable($dto->categorie_comptable);
             $engagement->setStatut(EngagementStatut::EN_ATTENTE);
             $engagement->setNatureDepense($dto->nature_depense);
             $engagement->setAfbDebut($afb_debut);
@@ -425,6 +452,9 @@ final class EngagementController extends AbstractController
                 new OA\Property(property: "afb_fin", type: "date", example: "2027-04-20", description: "Affectation Bugdetaire fin"),
                 new OA\Property(property: "devise_id", type: "integer", example: 1, description: "Identifiant de la dévise"),
                 new OA\Property(property: "description", type: "string"),
+                new OA\Property(property: "dossier", type: "string"),
+                new OA\Property(property: "change", type: "integer", example: 1.00000000),
+                new OA\Property(property: "categorie_comptable", type: "string"),
                 new OA\Property(
                     property: "details",
                     type: "array",
@@ -497,9 +527,12 @@ final class EngagementController extends AbstractController
             $engagement->setDate($date);
             $engagement->setAnnee($annee);
             $engagement->setService($service);
-            $engagement->setServiceConsomateur($serviceConsommateur);
+            $engagement->setServiceConsommateur($serviceConsommateur);
             $engagement->setFournisseur($fournisseur);
             $engagement->setContrat($contrat);
+            $engagement->setEngChange($dto->change);
+            $engagement->setDossier($dto->dossier);
+            $engagement->setCategorieComptable($dto->categorie_comptable);
             $engagement->setNatureDepense($dto->nature_depense);
             $engagement->setAfbDebut($afb_debut);
             $engagement->setAfbFin($afb_fin);

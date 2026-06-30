@@ -5,6 +5,7 @@ namespace App\DataFixtures;
 use App\DataFixtures\Provider\DataProvider;
 use App\Entity\Annee;
 use App\Entity\Article;
+use App\Entity\Contrat;
 use App\Entity\Departement;
 use App\Entity\Devise;
 use App\Entity\FamilleArticle;
@@ -17,6 +18,7 @@ use App\Entity\Service;
 use App\Entity\User;
 use App\Entity\Validateur;
 use App\Enum\AnneeStatut;
+use App\Enum\ContratStatut;
 use App\Enum\FournisseurStatut;
 use App\Enum\FournisseurType;
 use App\Enum\ModuleStatut;
@@ -54,8 +56,10 @@ class AppFixtures extends Fixture
 
         $departements = $this->createOrganisationUsers($manager, $roles, $groupes, $modules, $faker);
         $usersByRole = $this->createSystemUsers($manager, $roles, $modules, $groupes, $departements, $faker);
+        $usersScabRole = $this->createScabUsers($manager, $roles, $modules, $groupes, $departements, $faker);
         $devises = $this->createDevises($manager);
         $fournisseurs = $this->createFournisseurs($manager);
+        $contrats = $this->createContrats($manager);
 
         $this->createArticles($manager, $devises, $fournisseurs, $faker);
 
@@ -157,7 +161,7 @@ class AppFixtures extends Fixture
 
             $module = new Module();
             $module->setName($name);
-            $module->setCode($this->genererCodeService->generateRandomCode($name));
+            $module->setCode($this->genererCodeService->generateRandomCode(2));
             $module->setStatut(ModuleStatut::ACTIF);
 
             $manager->persist($module);
@@ -305,6 +309,102 @@ class AppFixtures extends Fixture
         return $usersByRole;
     }
 
+    private function createScabUsers(
+        ObjectManager $manager,
+        array $roles,
+        array $modules,
+        array $groupes,
+        array $departements,
+        $faker
+    ): array {
+
+        $systemUsers = $this->dataProvider->getScabUsers();
+
+        $usersByRole = [];
+
+        foreach ($systemUsers as $code => $data) {
+
+            $user = $this->userRepository->findOneBy([
+                'username' => $data['username']
+            ]);
+
+            /**
+             * Recherche du rôle correspondant
+             */
+            $role = null;
+
+            foreach ($roles as $r) {
+
+                $roleCode = str_replace('ROLE_', '', $r->getCode());
+
+                if ($roleCode === $code) {
+                    $role = $r;
+                    break;
+                }
+            }
+
+            if (!$role) {
+                continue;
+            }
+
+            if (!$user) {
+
+                $departement = $faker->randomElement($departements);
+                $user = new User();
+
+                $user->setUsername($data['username']);
+                $user->setEmail($data['email']);
+                $user->setTelephone($data['telephone']);
+                $user->setNom($data['nom']);
+                $user->setPrenom($data['prenom']);
+                $user->setGroupe($faker->randomElement($groupes));
+                $user->setDepartement($departement);
+                $user->setService($departement->getServices()[0]);
+
+                /**
+                 * ROLE
+                 */
+                $user->setRole($role);
+                $user->setStatut(UserStatut::ACTIF);
+                $user->setIsAdminSystem(false);
+
+                $user->setPassword(
+                    $this->userPasswordHasher->hashPassword(
+                        $user,
+                        'azerty'
+                    )
+                );
+
+                foreach ($modules as $module) {
+                    $perm = new Permission();
+                    $perm->setModule($module);
+                    $perm->setCanAdd($faker->boolean());
+                    $perm->setCanEdit($faker->boolean());
+                    $perm->setCanShow($faker->boolean());
+                    $perm->setCanDelete($faker->boolean());
+                    $user->addPermission($perm);
+                    $manager->persist($perm);
+                }
+
+                $manager->persist($user);
+
+                $validateur = new Validateur();
+                $validateur->setUser($user);
+                $validateur->setCode($this->genererCodeService->codification($role));
+                $validateur->setDelegateTo(null);
+
+                $manager->persist($validateur);
+            }
+
+            /**
+             * Stockage pour validateurs
+             */
+            $usersByRole[$code][] = $user;
+        }
+
+        return $usersByRole;
+    }
+
     private function createOrganisationUsers(
         ObjectManager $manager,
         array $roles,
@@ -317,6 +417,7 @@ class AppFixtures extends Fixture
         foreach ($this->dataProvider->getDepartements() as $dep) {
 
             $departement = new Departement();
+            $departement->setCode($dep['code']);
             $departement->setName($dep['name']);
             $departement->setDescription($dep['description']);
 
@@ -325,6 +426,7 @@ class AppFixtures extends Fixture
             foreach ($dep['services'] as $srv) {
 
                 $service = new Service();
+                $service->setCode($srv['code']);
                 $service->setName($srv['name']);
                 $service->setDescription($srv['description']);
                 $service->setDepartement($departement);
@@ -406,5 +508,35 @@ class AppFixtures extends Fixture
 
         //$manager->flush();
         return $forunisseurs;
+    }
+
+    public function createContrats(ObjectManager $manager): array
+    {
+        $users = [];
+        $file = __DIR__ . '/../../public/data/Contrats.csv';
+        if (!file_exists($file)) {
+            throw new \Exception('Fichier contrats introuvable');
+        }
+
+        $handle = fopen($file, 'r');
+
+        // Ignorer l'entête
+        fgetcsv($handle, 0, ';');
+        while (($row = fgetcsv($handle, 0, ';')) !== false) {
+            if (count($row) < 2) {
+                continue;
+            }
+            $contrat = new Contrat();
+            $contrat->setObjet(trim($row[0]));
+            $contrat->setReference(trim($row[1]));
+            $contrat->setStatut(ContratStatut::ACTIF);
+            $manager->persist($contrat);
+            $contrats[] = $contrat;
+        }
+
+        fclose($handle);
+
+        //$manager->flush();
+        return $contrats;
     }
 }

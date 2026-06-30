@@ -53,7 +53,7 @@ class Engagement
 
     #[ORM\ManyToOne(inversedBy: 'serconsoengagements')]
     #[Groups(['engagement:read'])]
-    private ?Service $serviceConsomateur = null;
+    private ?Service $serviceConsommateur = null;
 
     #[ORM\ManyToOne(inversedBy: 'engagements')]
     #[Groups(['engagement:read'])]
@@ -70,6 +70,18 @@ class Engagement
     #[ORM\Column(nullable: true)]
     #[Groups(['engagement:read'])]
     private ?int $resteConsomme = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['engagement:read'])]
+    private ?string $dossier = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Groups(['engagement:read'])]
+    private ?int $engChange = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['engagement:read'])]
+    private ?string $categorieComptable = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     #[Groups(['engagement:read'])]
@@ -438,14 +450,14 @@ class Engagement
         return $this;
     }
 
-    public function getServiceConsomateur(): ?Service
+    public function getServiceConsommateur(): ?Service
     {
-        return $this->serviceConsomateur;
+        return $this->serviceConsommateur;
     }
 
-    public function setServiceConsomateur(?Service $serviceConsomateur): static
+    public function setServiceConsommateur(?Service $serviceConsommateur): static
     {
-        $this->serviceConsomateur = $serviceConsomateur;
+        $this->serviceConsommateur = $serviceConsommateur;
 
         return $this;
     }
@@ -500,6 +512,42 @@ class Engagement
                 $notification->setEngagement(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getDossier(): ?string
+    {
+        return $this->dossier;
+    }
+
+    public function setDossier(?string $dossier): static
+    {
+        $this->dossier = $dossier;
+
+        return $this;
+    }
+
+    public function getEngChange(): ?int
+    {
+        return $this->engChange;
+    }
+
+    public function setEngChange(?int $engChange): static
+    {
+        $this->engChange = $engChange;
+
+        return $this;
+    }
+
+    public function getCategorieComptable(): ?string
+    {
+        return $this->categorieComptable;
+    }
+
+    public function setCategorieComptable(?string $categorieComptable): static
+    {
+        $this->categorieComptable = $categorieComptable;
 
         return $this;
     }

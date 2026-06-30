@@ -38,8 +38,7 @@ class JWTLoginSuccessHandler implements EventSubscriberInterface
                 'canAdd' => $permission->isCanAdd(),
                 'canEdit' => $permission->isCanEdit(),
                 'canDelete' => $permission->isCanDelete(),
-                'isActif' => $permission->isActif(),
-                'isHome' => $permission->isHome(),
+                'isActif' => $permission->isActif()
             ];
         }, $user->getPermissions()->toArray());
 

@@ -69,15 +69,16 @@ final class UserController extends AbstractController
     public function liste(Request $request): JsonResponse
     {
         $page = $request->query->getInt('page', 1);
-        $nom = $request->query->getInt('nom');
-        $prenom = $request->query->getInt('prenom');
         $limit = $request->query->getInt('limit', 10);
         $offset = ($page - 1) * $limit;
-
-        $users = $this->userRepository->findUserPaginated($limit, $offset);
+        $filters = [
+            "query" => $request->query->get('query'),
+            "statut" => $request->query->get('statut'),
+        ];
+        $users = $this->userRepository->findPaginated($limit, $offset, $filters);
         $actif = count($this->userRepository->findByStatut(UserStatut::ACTIF));
         $inactif = count($this->userRepository->findByStatut(UserStatut::INACTIF));
-        $total = $this->userRepository->countUser();
+        $total = $this->userRepository->countPaginated($filters);
 
         return $this->json([
             'data' => $users,

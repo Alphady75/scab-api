@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping\JoinColumn;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: ValidateurRepository::class)]
+//#[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_VALIDEUR', fields: ['code'])]
 #[ORM\HasLifecycleCallbacks]
 class Validateur
 {

@@ -64,23 +64,6 @@ class Step
     ])]
     private ?string $description = null;
 
-    #[ORM\Column(options: ['default' => 0])]
-    #[Groups([
-        'validation:read',
-        'engagement:read',
-        'step:read'
-    ])]
-    private ?bool $isCurrente = null;
-
-    #[ORM\Column(nullable: true, options: ['default' => 0])]
-    #[Groups([
-        'step:read',
-        'validation:read',
-        'engagement:read',
-        'demande:read'
-    ])]
-    private ?bool $isFinal = null;
-
     #[ORM\ManyToOne(inversedBy: 'steps')]
     #[Groups([
         'step:read',
@@ -113,6 +96,31 @@ class Step
         'demande:read'
     ])]
     private ?EngagementStatut $statut = null;
+
+    #[ORM\Column(options: ['default' => 0])]
+    #[Groups([
+        'validation:read',
+        'engagement:read',
+        'step:read'
+    ])]
+    private ?bool $isCurrente = null;
+
+    #[ORM\Column(nullable: true)]
+    #[Groups([
+        'validation:read',
+        'engagement:read',
+        'step:read'
+    ])]
+    private ?bool $isCompleted = null;
+
+    #[ORM\Column(nullable: true, options: ['default' => 0])]
+    #[Groups([
+        'step:read',
+        'validation:read',
+        'engagement:read',
+        'demande:read'
+    ])]
+    private ?bool $isFinal = null;
 
     #[ORM\ManyToOne(inversedBy: 'steps')]
     private ?Engagement $engagement = null;
@@ -315,6 +323,18 @@ class Step
                 $notification->setStep(null);
             }
         }
+
+        return $this;
+    }
+
+    public function isCompleted(): ?bool
+    {
+        return $this->isCompleted;
+    }
+
+    public function setIsCompleted(?bool $isCompleted): static
+    {
+        $this->isCompleted = $isCompleted;
 
         return $this;
     }

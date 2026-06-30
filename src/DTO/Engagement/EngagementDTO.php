@@ -58,4 +58,10 @@ class EngagementDTO
     public ?int $reste_consomme;
 
     public ?string $description = null;
+
+    public ?string $dossier = null;
+
+    public ?float $change = null;
+
+    public ?string $categorie_comptable = null;
 }

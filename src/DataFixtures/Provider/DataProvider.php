@@ -37,205 +37,199 @@ class DataProvider
       ],
     ];
   }
+
+  public function getScabUsers(): array
+  {
+    return [
+      'DFC' => [
+        'username' => 'aristide',
+        'email' => 'dfc@scab-congo.com',
+        'telephone' => '*********',
+        'nom' => 'MBOUAKA',
+        'prenom' => 'Aristide'
+      ],
+      'DGA' => [
+        'username' => 'marina',
+        'email' => 'dga@scab-congo.com',
+        'telephone' => '********',
+        'nom' => 'NZOMAMBOU',
+        'prenom' => 'Marina'
+      ],
+      'CG' => [
+        'username' => 'ulrich',
+        'email' => 'controlegestion-pnr@scab-congo.com',
+        'telephone' => '**********',
+        'nom' => 'LIBA',
+        'prenom' => 'Ulrich'
+      ],
+      'CC' => [
+        'username' => 'salhem',
+        'email' => 'chefcomptable-pnr@scab-congo.com',
+        'telephone' => '***********',
+        'nom' => 'MASSAMBA',
+        'prenom' => 'Djo Salhem'
+      ],
+      'DARH' => [
+        'username' => 'armand',
+        'email' => 'darh@scab-congo.com',
+        'telephone' => '***********',
+        'nom' => 'MABASSI',
+        'prenom' => 'Armand'
+      ],
+      'AJCC' => [
+        'username' => 'olivier',
+        'email' => 'adjoint.chefcompta-pnr@scab-congo.com',
+        'telephone' => '***********',
+        'nom' => 'MAVOUNGOU',
+        'prenom' => 'Olivier'
+      ],
+      'MG' => [
+        'username' => 'jeho',
+        'email' => 'moyens.generaux@scab-congo.com',
+        'telephone' => '***********',
+        'nom' => 'TCHIMBOUNGOU',
+        'prenom' => 'Jeho'
+      ],
+      'GA' => [
+        'username' => 'petronil',
+        'email' => 'gestionnaire-achats@scab-congo.com',
+        'telephone' => '***********',
+        'nom' => 'LOUNGUIRI',
+        'prenom' => 'Pétronil'
+      ],
+      'AP' => [
+        'username' => 'maryse',
+        'email' => 'agent.polyvalent@scab-congo.com',
+        'telephone' => '***********',
+        'nom' => 'MOUROKO',
+        'prenom' => 'Maryse'
+      ],
+      'RSP' => [
+        'username' => 'orphey',
+        'email' => 'rsp.informatique@scab-congo.com',
+        'telephone' => '***********',
+        'nom' => 'MOULOUNDA',
+        'prenom' => 'Orphey'
+      ],
+      'API' => [
+        'username' => 'navarel',
+        'email' => 'applicatifs-info@scab-congo.com',
+        'telephone' => '***********',
+        'nom' => 'DIANDOUALA',
+        'prenom' => 'Navarel'
+      ],
+    ];
+  }
   
   public function getDepartements(): array
   {
     return [
       [
-        'name' => 'Département des opérations',
-        'description' => 'Gère toutes les activités de sécurité terrain : gardiennage, interventions et supervision des sites.',
+        'code' => 'PNRDAR000000',
+        'name' => "DIRECTION ADMINSTRATIVE ET DES RESSOURCES HUMAINES",
+        'description' => '',
         'services' => [
           [
-            'name' => 'Gardiennage',
-            'description' => 'Surveillance des sites par des agents de sécurité.'
+            'code' => 'PNRDARSJC000',
+            'name' => 'SERVICE JURIDIQUE ET CONTENTIEUX.',
+            'description' => ''
           ],
           [
-            'name' => 'Intervention rapide',
-            'description' => 'Équipes mobiles prêtes à intervenir en cas d’alerte.'
+            'code' => 'PNRDARSPA000',
+            'name' => 'SECTION PAIE',
+            'description' => ''
           ],
           [
-            'name' => 'Brigade cynophile',
-            'description' => 'Unités de sécurité utilisant des chiens dressés.'
-          ],
-          [
-            'name' => 'Supervision terrain',
-            'description' => 'Contrôle et suivi des agents sur le terrain.'
+            'code' => 'PNRDARSRH000',
+            'name' => 'SERVICE DU PERSONNEL ET DES RESSOURCES HUMAINES',
+            'description' => ''
           ],
         ]
       ],
       [
-        'name' => 'Département transport de fonds',
-        'description' => 'Assure le transport sécurisé de fonds et valeurs entre différents points.',
+        'code' => 'PNRDCC000000',
+        'name' => "DIRECTION  COMMERCIALE",
+        'description' => '',
+        'services' => []
+      ],
+      [
+        'code' => 'PNRDFC000000',
+        'name' => "DIRECTION FINANCIERE & COMPTABLE",
+        'description' => '',
         'services' => [
           [
-            'name' => 'Convoyage de fonds',
-            'description' => 'Transport sécurisé d’argent et de valeurs.'
+            'code' => 'PNRDFCMGE000',
+            'name' => 'SERVICE ACHAT ET LOGISTIQUE',
+            'description' => ''
           ],
           [
-            'name' => 'Gestion des véhicules blindés',
-            'description' => 'Maintenance et gestion des véhicules sécurisés.'
+            'code' => 'PNRDFCSCF000',
+            'name' => 'SERVICE COMPTABLE  ET FINANCES',
+            'description' => ''
           ],
           [
-            'name' => 'Sécurisation des transferts',
-            'description' => 'Protection des opérations de transfert financier.'
+            'code' => 'PNRDFCSFA000',
+            'name' => 'SECTION FACTURATION',
+            'description' => ''
           ],
           [
-            'name' => 'Centre de traitement des fonds',
-            'description' => 'Comptage, tri et gestion des fonds.'
+            'code' => 'PNRDFCSIN000',
+            'name' => 'SECTION INFORMATIQUE',
+            'description' => ''
+          ],
+          [
+            'code' => 'PNRDFCSRC000',
+            'name' => 'SECTION RECOUVREMENT',
+            'description' => ''
           ],
         ]
       ],
       [
-        'name' => 'Département sécurité électronique',
-        'description' => 'Met en place des solutions technologiques de sécurité.',
+        'code' => 'PNRDGALOC000',
+        'name' => "DIRECTION GENERALE ADJOINTE",
+        'description' => '',
         'services' => [
           [
-            'name' => 'Installation CCTV',
-            'description' => 'Mise en place de systèmes de vidéosurveillance.'
+            'code' => 'PNRDGACGE000',
+            'name' => 'CONTROLEUR DE  GESTION',
+            'description' => ''
           ],
           [
-            'name' => 'Systèmes d’alarme',
-            'description' => 'Installation d’alarmes anti-intrusion.'
+            'code' => 'PNRDGASDG000',
+            'name' => 'SECRETARIAT DGA',
+            'description' => ''
           ],
           [
-            'name' => 'Contrôle d’accès',
-            'description' => 'Gestion des accès par badge ou biométrie.'
-          ],
-          [
-            'name' => 'Télésurveillance',
-            'description' => 'Surveillance à distance des sites sécurisés.'
+            'code' => 'PNRDGEHSE000',
+            'name' => 'SECTION QHSE',
+            'description' => ''
           ],
         ]
       ],
       [
-        'name' => 'Département formation',
-        'description' => 'Forme les agents aux techniques de sécurité et aux procédures.',
+        'code' => 'PNRDTO000000',
+        'name' => "DIRECTEUR TECHNIQUE ET DES OPERATIONS",
+        'description' => '',
         'services' => [
           [
-            'name' => 'Formation des agents',
-            'description' => 'Formation initiale des agents de sécurité.'
+            'code' => 'PNRDTODCT000',
+            'name' => 'DEPARTEMENT CYNOTECHNIQUE',
+            'description' => ''
           ],
           [
-            'name' => 'Formation maîtres-chiens',
-            'description' => 'Formation spécialisée pour les unités cynophiles.'
+            'code' => 'PNRDGASDG000',
+            'name' => 'DEPARTEMENT GARDIENNAGE',
+            'description' => ''
           ],
           [
-            'name' => 'Recyclage',
-            'description' => 'Mise à niveau des compétences des agents.'
+            'code' => 'PNRDGASDT000',
+            'name' => 'DEPARTEMENT TELEALARME',
+            'description' => ''
           ],
           [
-            'name' => 'Sensibilisation clients',
-            'description' => 'Formation des clients aux bonnes pratiques de sécurité.'
-          ],
-        ]
-      ],
-      [
-        'name' => 'Département administratif & financier',
-        'description' => 'Gère les finances, la comptabilité et les obligations administratives.',
-        'services' => [
-          [
-            'name' => 'Comptabilité',
-            'description' => 'Gestion des comptes et écritures comptables.'
-          ],
-          [
-            'name' => 'Facturation',
-            'description' => 'Émission et suivi des factures clients.'
-          ],
-          [
-            'name' => 'Paie',
-            'description' => 'Gestion des salaires du personnel.'
-          ],
-          [
-            'name' => 'Juridique',
-            'description' => 'Gestion des aspects légaux et contractuels.'
-          ],
-        ]
-      ],
-      [
-        'name' => 'Ressources humaines',
-        'description' => 'Gère le personnel et les relations humaines.',
-        'services' => [
-          [
-            'name' => 'Recrutement',
-            'description' => 'Processus d’embauche des agents.'
-          ],
-          [
-            'name' => 'Gestion des contrats',
-            'description' => 'Suivi administratif des contrats.'
-          ],
-          [
-            'name' => 'Suivi disciplinaire',
-            'description' => 'Gestion des sanctions et comportements.'
-          ],
-          [
-            'name' => 'Planification',
-            'description' => 'Organisation des plannings des agents.'
-          ],
-        ]
-      ],
-      [
-        'name' => 'Département logistique & technique',
-        'description' => 'Gère les équipements, véhicules et ressources matérielles.',
-        'services' => [
-          [
-            'name' => 'Gestion des équipements',
-            'description' => 'Suivi des matériels utilisés.'
-          ],
-          [
-            'name' => 'Maintenance véhicules',
-            'description' => 'Entretien des véhicules.'
-          ],
-          [
-            'name' => 'Approvisionnement',
-            'description' => 'Gestion des achats et stocks.'
-          ],
-          [
-            'name' => 'Gestion des stocks',
-            'description' => 'Suivi des entrées et sorties de matériel.'
-          ],
-        ]
-      ],
-      [
-        'name' => 'Département commercial & marketing',
-        'description' => 'Développe les activités commerciales et la relation client.',
-        'services' => [
-          [
-            'name' => 'Prospection',
-            'description' => 'Recherche de nouveaux clients.'
-          ],
-          [
-            'name' => 'Appels d’offres',
-            'description' => 'Réponse aux marchés publics et privés.'
-          ],
-          [
-            'name' => 'Suivi clients',
-            'description' => 'Gestion des relations clients existants.'
-          ],
-          [
-            'name' => 'Relation client',
-            'description' => 'Amélioration de la satisfaction client.'
-          ],
-        ]
-      ],
-      [
-        'name' => 'Systèmes d’information',
-        'description' => 'Gère les outils informatiques et la sécurité des données.',
-        'services' => [
-          [
-            'name' => 'Gestion des logiciels',
-            'description' => 'Maintenance des applications internes.'
-          ],
-          [
-            'name' => 'Sécurité informatique',
-            'description' => 'Protection des systèmes et données.'
-          ],
-          [
-            'name' => 'Support technique',
-            'description' => 'Assistance aux utilisateurs.'
-          ],
-          [
-            'name' => 'Base de données',
-            'description' => 'Gestion et optimisation des données.'
+            'code' => 'PNRDGASDTF000',
+            'name' => 'DEPARTEMENT TRANSPORT DE FONDS',
+            'description' => ''
           ],
         ]
       ],

@@ -15,6 +15,7 @@ use App\Repository\DeviseRepository;
 use App\Repository\ServiceRepository;
 use App\Repository\StepRepository;
 use App\Service\StepService;
+use App\Service\UploadService;
 use Doctrine\ORM\EntityManagerInterface;
 use Nelmio\ApiDocBundle\Attribute\Security;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -25,6 +26,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use OpenApi\Attributes as OA;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 #[Route('/api/demandes', name: 'api_demande_')]
 #[Security(name: 'BearerAuth')]
@@ -38,6 +40,7 @@ final class DemandeController extends AbstractController
         private AnneeRepository $anneeRepository,
         private DeviseRepository $deviseRepository,
         private ServiceRepository $serviceRepository,
+        private UploadService $uploadService,
         private StepService $stepService,
         private ValidatorInterface $validator
     ) {
@@ -49,18 +52,17 @@ final class DemandeController extends AbstractController
         summary: "Liste des demandes",
         description: "Retourne la liste paginée des services"
     )]
-    #[OA\Parameter(
-        name: "page",
-        in: "query",
-        required: false,
-        schema: new OA\Schema(type: "integer", example: 1)
-    )]
-    #[OA\Parameter(
-        name: "limit",
-        in: "query",
-        required: false,
-        schema: new OA\Schema(type: "integer", example: 10)
-    )]
+    #[OA\Parameter(name: "page", in: "query", required: false, schema: new OA\Schema(type: "integer", example: 1))]
+    #[OA\Parameter(name: "limit", in: "query", required: false, schema: new OA\Schema(type: "integer", example: 10))]
+    #[OA\Parameter(name: "query", in: "query", schema: new OA\Schema(type: "string"), description: "Mot clé de la recherche")]
+    #[OA\Parameter(name: "anneeID", in: "query", schema: new OA\Schema(type: "string"), description: "ID de l'année d'excercice")]
+    #[OA\Parameter(name: "deviseID", in: "query", schema: new OA\Schema(type: "string"), description: "ID de la devise")]
+    #[OA\Parameter(name: "serviceID", in: "query", schema: new OA\Schema(type: "string"), description: "ID du service")]
+    #[OA\Parameter(name: "serviceConsommateurID", in: "query", schema: new OA\Schema(type: "string"), description: "ID du service consommateur")]
+    #[OA\Parameter(name: "statut", in: "query", schema: new OA\Schema(type: "string"), description: "Statut de la demande")]
+    #[OA\Parameter(name: "currenteStep", in: "query", schema: new OA\Schema(type: "string"), description: "L'étape en cours")]
+    #[OA\Parameter(name: "nextStep", in: "query", schema: new OA\Schema(type: "string"), description: "L'étape suivante")]
+    #[OA\Parameter(name: "categorie", in: "query", schema: new OA\Schema(type: "string"), description: "Ctégorie comptable")]
     #[OA\Response(
         response: 200,
         description: "Liste des demandes"
@@ -72,14 +74,26 @@ final class DemandeController extends AbstractController
         $limit = $request->query->getInt('limit', 10);
         $user = $this->getUser();
         $offset = ($page - 1) * $limit;
+        $filters = [
+            "user" => $user,
+            "query" => $request->query->get('query'),
+            "anneeID" => $request->query->get('anneeID'),
+            "deviseID" => $request->query->get('deviseID'),
+            "serviceID" => $request->query->get('serviceID'),
+            "serviceConsommateurID" => $request->query->get('serviceConsommateurID'),
+            "statut" => $request->query->get('statut'),
+            "currenteStep" => $request->query->get('currenteStep'),
+            "nextStep" => $request->query->get('nextStep'),
+            "categorie" => $request->query->get('categorie')
+        ];
 
-        $demandes = $this->demandeRepository->findPaginated($limit, $offset, $user);
-        $entatente = count($this->demandeRepository->findByStatut(EngagementStatut::EN_ATTENTE, $user));
-        $encours = count($this->demandeRepository->findByStatut(EngagementStatut::EN_COURS, $user));
-        $valider = count($this->demandeRepository->findByStatut(EngagementStatut::VALIDER, $user));
-        $rejeter = count($this->demandeRepository->findByStatut(EngagementStatut::REJETER, $user));
-        $brouillon = count($this->demandeRepository->findByStatut(EngagementStatut::BROUILLON, $user));
-        $total = $this->demandeRepository->countDemandes($user);
+        $demandes = $this->demandeRepository->findPaginated($limit, $offset, $filters);
+        $entatente = count($this->demandeRepository->findByStatut(EngagementStatut::EN_ATTENTE, $filters));
+        $encours = count($this->demandeRepository->findByStatut(EngagementStatut::EN_COURS, $filters));
+        $valider = count($this->demandeRepository->findByStatut(EngagementStatut::VALIDER, $filters));
+        $rejeter = count($this->demandeRepository->findByStatut(EngagementStatut::REJETER, $filters));
+        $brouillon = count($this->demandeRepository->findByStatut(EngagementStatut::BROUILLON, $filters));
+        $total = $this->demandeRepository->countPaginated($filters);
 
         return $this->json([
             'data' => $demandes,
@@ -100,23 +114,31 @@ final class DemandeController extends AbstractController
     #[OA\Post(
         path: "/api/demandes/create",
         summary: "Créer une demande",
-        description: "Permet de créer une nouvelle Demande en associant un département et un responsable."
+        description: "Permet de créer une nouvelle Demande."
     )]
     #[OA\RequestBody(
         required: true,
-        content: new OA\JsonContent(
-            required: ["categorie", "annee_id", "name", "service_id", "montant", "devise_id", "auteur", "description"],
-            properties: [
-                new OA\Property(property: "categorie", type: "string", example: "Sortie de caisse"),
-                new OA\Property(property: "annee_id", type: "integer", example: 1),
-                new OA\Property(property: "name", type: "string", example: "Approvisionnement caisse"),
-                new OA\Property(property: "service_id", type: "integer", example: 5),
-                new OA\Property(property: "montant", type: "integer", example: 100000),
-                new OA\Property(property: "devise_id", type: "integer", example: 5),
-                new OA\Property(property: "auteur", type: "string", example: "Jean MAVOUNGOU"),
-                new OA\Property(property: "description", type: "string"),
-            ]
-        )
+        content: [
+            new OA\MediaType(
+                mediaType: 'multipart/form-data',
+                schema: new OA\Schema(
+                    required: ["categorie", "annee_id", "name", "service_id", "montant", "devise_id", "auteur", "description"],
+                    properties: [
+                        new OA\Property(property: "categorie", type: "string", example: "Sortie de caisse"),
+                        new OA\Property(property: "annee_id", type: "integer", example: 1),
+                        new OA\Property(property: "name", type: "string", example: "Approvisionnement caisse"),
+                        new OA\Property(property: "service_id", type: "integer", example: 5),
+                        new OA\Property(property: "montant", type: "integer", example: 100000),
+                        new OA\Property(property: "devise_id", type: "integer", example: 5),
+                        new OA\Property(property: "auteur", type: "string", example: "Jean MAVOUNGOU"),
+                        new OA\Property(property: "description", type: "string"),
+                        new OA\Property(property: "service_consommateur_id", type: "integer", example: 5),
+                        new OA\Property(property: "change", type: "integer", example: 1.00000),
+                        new OA\Property(property: "piece", type: 'string', format: 'binary', description: 'Piece jointe (jpg, png, etc.)')
+                    ]
+                )
+            )
+        ]
     )]
     #[OA\Response(
         response: 201,
@@ -150,11 +172,18 @@ final class DemandeController extends AbstractController
     public function create(Request $request): JsonResponse
     {
         /** @var DemandeDTO $dto */
-        $dto = $this->serializer->deserialize(
-            $request->getContent(),
-            DemandeDTO::class,
-            'json'
-        );
+        $dto = new DemandeDTO();
+        $dto->categorie = $request->request->get('categorie');
+        $dto->annee_id = $request->request->get('annee_id');
+        $dto->name = $request->request->get('name');
+        $dto->service_id = $request->request->get('service_id');
+        $dto->montant = $request->request->get('montant');
+        $dto->devise_id = $request->request->get('devise_id');
+        $dto->auteur = $request->request->get('auteur');
+        $dto->description = $request->request->get('description');
+        $dto->service_consommateur_id = $request->request->get('service_consommateur_id');
+        $dto->change = $request->request->get('change');
+        $dto->piece = $request->files->get('piece');
         $errors = $this->validator->validate($dto);
 
         if (count($errors) > 0) {
@@ -167,6 +196,7 @@ final class DemandeController extends AbstractController
             if (!$service) {
                 throw new \DomainException("Le service est obligatoire");
             }
+
             # Check annee
             $annee = $this->anneeRepository->find($dto->annee_id);
             if (!$annee) {
@@ -180,14 +210,32 @@ final class DemandeController extends AbstractController
             $categorie = CategorieEnum::from($dto->categorie);
 
             $demande = new Demande();
+            /** @var UploadedFile|null $uploadedFile */
+            $uploadedFile = $request->files->get('piece');
+            $baseUrl = $request->getSchemeAndHttpHost();
+
+            # Check service sonsommateur
+            $serviceConsommateur = $this->serviceRepository->find($dto->service_consommateur_id);
+            if (!$service) {
+                throw new \DomainException("Le service est obligatoire");
+            }
+
+            if ($uploadedFile) {
+                # Upload du fichier
+                $fileName = $this->uploadService->uploadFile($uploadedFile);
+                $url = $baseUrl . '/uploads/' . $fileName;
+                $demande->setPiece($url ?? '');
+            }
             $demande->setCategorie($categorie);
             $demande->setAnnee($annee);
-            $demande->setName($dto->name);
+            $demande->setName($dto->name ?? '');
+            $demande->setServiceConsommateur($serviceConsommateur);
+            $demande->setDemChange($dto->change ?? '');
             $demande->setService($service);
-            $demande->setAuteur($dto->auteur);
-            $demande->setDescription($dto->description);
+            $demande->setAuteur($dto->auteur ?? '');
+            $demande->setDescription($dto->description ?? '');
             $demande->setStatut(EngagementStatut::EN_ATTENTE);
-            $demande->setMontant($dto->montant);
+            $demande->setMontant($dto->montant ?? '');
             $demande->setDevise($devise);
             $demande->setCurrenteStep(StepEnum::DFC);
             $demande->setNextStep(NextStepEnum::CC);
@@ -381,19 +429,27 @@ final class DemandeController extends AbstractController
     )]
     #[OA\RequestBody(
         required: true,
-        content: new OA\JsonContent(
-            required: ["categorie", "annee_id", "name", "service_id", "montant", "devise_id", "auteur", "description"],
-            properties: [
-                new OA\Property(property: "categorie", type: "string", example: "Sortie de caisse"),
-                new OA\Property(property: "annee_id", type: "integer", example: 1),
-                new OA\Property(property: "name", type: "string", example: "Approvisionnement caisse"),
-                new OA\Property(property: "service_id", type: "integer", example: 5),
-                new OA\Property(property: "montant", type: "integer", example: 100000),
-                new OA\Property(property: "devise_id", type: "integer", example: 5),
-                new OA\Property(property: "auteur", type: "string", example: "Jean MAVOUNGOU"),
-                new OA\Property(property: "description", type: "string"),
-            ]
-        )
+        content: [
+            new OA\MediaType(
+                mediaType: 'multipart/form-data',
+                schema: new OA\Schema(
+                    required: ["categorie", "annee_id", "name", "service_id", "montant", "devise_id", "auteur", "description"],
+                    properties: [
+                        new OA\Property(property: "categorie", type: "string", example: "Sortie de caisse"),
+                        new OA\Property(property: "annee_id", type: "integer", example: 1),
+                        new OA\Property(property: "name", type: "string", example: "Approvisionnement caisse"),
+                        new OA\Property(property: "service_id", type: "integer", example: 5),
+                        new OA\Property(property: "montant", type: "integer", example: 100000),
+                        new OA\Property(property: "devise_id", type: "integer", example: 5),
+                        new OA\Property(property: "auteur", type: "string", example: "Jean MAVOUNGOU"),
+                        new OA\Property(property: "description", type: "string"),
+                        new OA\Property(property: "service_consommateur_id", type: "integer", example: 5),
+                        new OA\Property(property: "change", type: "integer", example: 1.00000),
+                        new OA\Property(property: "piece", type: 'string', format: 'binary', description: 'Piece jointe (jpg, png, etc.)')
+                    ]
+                )
+            )
+        ]
     )]
     #[OA\Response(
         response: 200,
@@ -425,12 +481,18 @@ final class DemandeController extends AbstractController
     public function update(Request $request, Demande $demande): JsonResponse
     {
         /** @var DemandeDTO $dto */
-        $dto = $this->serializer->deserialize(
-            $request->getContent(),
-            DemandeDTO::class,
-            'json'
-        );
-
+        $dto = new DemandeDTO();
+        $dto->categorie = $request->request->get('categorie');
+        $dto->annee_id = $request->request->get('annee_id');
+        $dto->name = $request->request->get('name');
+        $dto->service_id = $request->request->get('service_id');
+        $dto->montant = $request->request->get('montant');
+        $dto->devise_id = $request->request->get('devise_id');
+        $dto->auteur = $request->request->get('auteur');
+        $dto->description = $request->request->get('description');
+        $dto->service_consommateur_id = $request->request->get('service_consommateur_id');
+        $dto->change = $request->request->get('change');
+        $dto->piece = $request->files->get('piece');
         $errors = $this->validator->validate($dto);
 
         if (count($errors) > 0) {
@@ -442,6 +504,7 @@ final class DemandeController extends AbstractController
         if (!$service) {
             throw new \DomainException("Le service est obligatoire");
         }
+
         # Check annee
         $annee = $this->anneeRepository->find($dto->annee_id);
         if (!$annee) {
@@ -454,14 +517,37 @@ final class DemandeController extends AbstractController
         }
         $categorie = CategorieEnum::from($dto->categorie);
 
+        /** @var UploadedFile|null $uploadedFile */
+        $uploadedFile = $request->files->get('piece');
+        $baseUrl = $request->getSchemeAndHttpHost();
+
+        # Check service sonsommateur
+        $serviceConsommateur = $this->serviceRepository->find($dto->service_consommateur_id);
+        if (!$service) {
+            throw new \DomainException("Le service est obligatoire");
+        }
+
+        if ($uploadedFile) {
+            # Upload du fichier
+            $fileName = $this->uploadService->uploadFile($uploadedFile);
+            $url = $baseUrl . '/uploads/' . $fileName;
+            $demande->setPiece($url ?? '');
+        }
+
         $demande->setCategorie($categorie);
         $demande->setAnnee($annee);
-        $demande->setName($dto->name);
+        $demande->setName($dto->name ?? '');
+        $demande->setServiceConsommateur($serviceConsommateur);
+        $demande->setDemChange($dto->change ?? '');
         $demande->setService($service);
-        $demande->setAuteur($dto->auteur);
-        $demande->setDescription($dto->description);
-        $demande->setMontant($dto->montant);
+        $demande->setAuteur($dto->auteur ?? '');
+        $demande->setDescription($dto->description ?? '');
+        $demande->setStatut(EngagementStatut::EN_ATTENTE);
+        $demande->setMontant($dto->montant ?? '');
         $demande->setDevise($devise);
+        $demande->setCurrenteStep(StepEnum::DFC);
+        $demande->setNextStep(NextStepEnum::CC);
+        $demande->setCreatedBy($this->getUser());
         $this->entityManager->flush();
 
         return $this->json(

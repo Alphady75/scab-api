@@ -230,7 +230,7 @@ class StepService
         # CREATE NOTIFICATION TO DATABASE POUR LE VALIDATEUR
         $this->notificationService->notify(
           $validateur,
-          "Demande en attente de validation",
+          "Demande en attente de votre validation",
           "Vous avez une demande en attente de validation - " . $demande->getAuteur(),
           $step,
           NotificationType::DEMANDE,
@@ -323,9 +323,11 @@ class StepService
      */
     $isAllowed = false;
 
-    foreach ($entity->getValidateurs() as $demValidateur) {
-
-      if ($demValidateur->getUser()?->getId() === $validateur->getId()) {
+    foreach ($entity->getValidateurs() as $validator) {
+      if ($validator->getUser()?->getId() === $validateur->getId()) {
+        $isAllowed = true;
+        break;
+      } elseif ($validator->getDelegateTo()?->getId() === $validateur->getId()) {
         $isAllowed = true;
         break;
       }
@@ -334,6 +336,12 @@ class StepService
     if (!$isAllowed) {
       throw new JsonException(
         "Vous ne faites pas partie de la liste des validateurs "
+      );
+    }
+
+    if ($step->isCompleted()) {
+      throw new JsonException(
+        "Vous ne pouvez plus valider cette étape, elle a déjà été complétée."
       );
     }
 
@@ -366,9 +374,7 @@ class StepService
 
     $validation->setAuteur($validateur);
     $validation->setStep($step);
-    $validation->setStatut(
-      EngagementStatut::from($enumStatut)
-    );
+    $validation->setStatut(EngagementStatut::from($enumStatut));
     $validation->setDescription($description);
 
     $this->entityManager->persist($validation);
@@ -376,9 +382,7 @@ class StepService
     /**
      * Mise à jour workflow
      */
-    $entity->setCurrenteStep(
-      StepEnum::from($stepCode)
-    );
+    $entity->setCurrenteStep(StepEnum::from($stepCode));
 
     $entity->setNextStep($nextStep);
     $step->addValidation($validation);
@@ -394,6 +398,16 @@ class StepService
       $entity->setNextStep(NextStepEnum::DGA);
 
     } else {
+
+      # Complete l'étape validée
+      if ($validation->getStatut() === EngagementStatut::VALIDER) {
+        $step->setIsCompleted(true);
+      }
+
+      # REJET DE LA DEMANDE OU ENGAGEMENT
+      if ($validation->getStatut() === EngagementStatut::REJETER) {
+        $entity->setStatut(EngagementStatut::REJETER);
+      }
 
       /**
        * Mail prochain validateur
@@ -449,7 +463,7 @@ class StepService
     $validateurs = $this->validateurRepository->findAll();
     $countVoteurs = count($validateurs);
 
-    if ($countVoteurs !== 4) {
+    if ($countVoteurs < 4) {
       throw new Exception("Vous devez configurer tout les validateurs $countVoteurs pour l'instant");
     }
     return $validateurs;

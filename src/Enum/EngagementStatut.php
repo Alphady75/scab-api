@@ -10,6 +10,8 @@ enum EngagementStatut: string
 
     case EN_COURS = 'En cours de validation';
 
+    case A_COMPLETER = 'À compléter';
+
     case VALIDER = 'Validé(e)';
 
     case REJETER = 'Rejeté(e)';
@@ -22,6 +24,7 @@ enum EngagementStatut: string
             'Brouillon' => self::BROUILLON,
             'En attente de validation' => self::EN_ATTENTE,
             'En cours de validation' => self::EN_COURS,
+            'À compléter' => self::A_COMPLETER,
             'Validé(e)' => self::VALIDER,
             'Annulé(e)' => self::ANNULER,
             'Rejeté(e)' => self::REJETER,
