@@ -155,9 +155,19 @@ final class UserController extends AbstractController
 
         try {
             $username = $dto->username;
+            $email = $dto->email;
             $existingUser = $this->userRepository->findOneBy([
                 'username' => $username
             ]);
+            if ($existingUser) {
+                throw new \DomainException("L'utilisateur : $username, existe déjà");
+            }
+            $existingUser = $this->userRepository->findOneBy([
+                'email' => $email
+            ]);
+            if ($existingUser) {
+                throw new \DomainException("L'utilisateur : $email, existe déjà");
+            }
 
             $service = $this->serviceRepository->find($dto->service_id);
             $role = $this->roleRepository->find($dto->role_id);
@@ -165,10 +175,6 @@ final class UserController extends AbstractController
 
             if (!$service) {
                 throw new \DomainException("Le service est obligatoire!");
-            }
-
-            if ($existingUser) {
-                throw new \DomainException("L'utilisateur : $username, existe déjà");
             }
 
             # Generate password
